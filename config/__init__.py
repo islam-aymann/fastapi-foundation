@@ -37,12 +37,12 @@ def get_settings() -> ProductionSettings | DevelopmentSettings:
 settings = get_settings()
 
 __all__ = [
-    "BASE_DIR",
     "APP_DIR",
+    "BASE_DIR",
     "LOGGING",
-    "Environment",
     "DevelopmentSettings",
+    "Environment",
     "ProductionSettings",
-    "settings",
     "log",
+    "settings",
 ]

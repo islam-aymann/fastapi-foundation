@@ -53,11 +53,13 @@ python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().d
 
 4. Install dependencies:
 ```bash
-# For development
-uv sync --extra dev
+# For development (includes dev tools + binary postgres)
+make install
+# OR: uv sync --extra postgres-binary
 
-# For production
-uv sync --extra prod
+# For production (no dev tools, C postgres for performance)
+make install-prod
+# OR: uv sync --extra postgres-c --no-dev
 ```
 
 5. Start Docker services:
@@ -82,6 +84,8 @@ The API will be available at http://localhost:8000
 ### Makefile Shortcuts
 
 ```bash
+make install     # Install dependencies for development
+make install-prod # Install dependencies for production
 make up          # Start Docker containers
 make down        # Stop Docker containers
 make destroy     # Stop containers and remove volumes
@@ -89,6 +93,10 @@ make shell       # Access PostgreSQL shell
 make migrate     # Create new migration: make migrate m="message"
 make upgrade     # Apply migrations
 make dev         # Run development server with auto-reload
+make lint        # Run linter with auto-fix
+make format      # Format code
+make check       # Check code without fixing (for CI/CD)
+make qa          # Run full QA suite
 ```
 
 ### Manual Commands
@@ -115,6 +123,36 @@ uv run alembic upgrade head
 # Rollback migration
 uv run alembic downgrade -1
 ```
+
+## Code Quality
+
+This project uses Ruff for linting and formatting, with pre-commit hooks for automatic checks.
+
+### QA Commands
+
+```bash
+make lint      # Run linter with auto-fix
+make format    # Format all code
+make check     # Check without modifying files (for CI/CD)
+make qa        # Run full pre-commit suite
+```
+
+### Pre-commit Hooks
+
+Hooks run automatically on `git commit`:
+- Ruff linter (with auto-fix)
+- Ruff formatter
+- Trailing whitespace removal
+- End-of-file fixes
+- YAML/TOML validation
+- Private key detection
+
+If hooks fail:
+1. Review the changes made by auto-fixes
+2. Stage the fixes: `git add -u`
+3. Commit again: `git commit -m "message"`
+
+Run manually: `uv run pre-commit run --all-files`
 
 ## Project Structure
 

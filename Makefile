@@ -1,7 +1,9 @@
-.PHONY: help up down destroy shell init migrate upgrade dev
+.PHONY: help install install-prod up down destroy shell init migrate upgrade dev lint format check qa
 
 help:
 	@echo "Available commands:"
+	@echo "  make install   - Install dependencies for development"
+	@echo "  make install-prod - Install dependencies for production"
 	@echo "  make up        - Start database containers"
 	@echo "  make down      - Stop database containers and remove orphans"
 	@echo "  make destroy   - Stop and remove containers with volumes"
@@ -10,6 +12,16 @@ help:
 	@echo "  make migrate   - Generate new migration"
 	@echo "  make upgrade   - Apply migrations"
 	@echo "  make dev       - Run development server"
+	@echo "  make lint      - Run linter (with auto-fix)"
+	@echo "  make format    - Format code"
+	@echo "  make check     - Check code without fixing"
+	@echo "  make qa        - Run all QA checks (lint + format + pre-commit)"
+
+install:
+	uv sync --extra postgres-binary
+
+install-prod:
+	uv sync --extra postgres-c --no-dev
 
 up:
 	docker compose up -d
@@ -34,3 +46,16 @@ upgrade:
 
 dev:
 	uv run uvicorn app.main:app --reload
+
+lint:
+	uv run ruff check . --fix
+
+format:
+	uv run ruff format .
+
+check:
+	uv run ruff check .
+	uv run ruff format --check .
+
+qa:
+	uv run pre-commit run --all-files

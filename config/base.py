@@ -40,7 +40,7 @@ class DBSettings(BaseModel):
 
 
 class Settings(BaseSettings):
-    app_name: str = "FastAPI Foundation"
+    app_name: str = "Core"
     version: str = "0.1.0"
     environment: Environment = Environment.PRODUCTION
     secret_key: SecretStr

@@ -27,7 +27,7 @@ class Base(DeclarativeBase, AsyncAttrs):
 
     def __repr__(self) -> str:
         pks = ", ".join(
-            f"{pk.name}={str(getattr(self, pk.name))}"
+            f"{pk.name}={getattr(self, pk.name)!s}"
             for pk in self.__mapper__.primary_key
         )
         return f"{self.__class__.__name__}({pks})"

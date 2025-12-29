@@ -1,5 +1,6 @@
-from config.base import ENV_FILE, Environment, Settings
 from pydantic_settings import SettingsConfigDict
+
+from config.base import ENV_FILE, Environment, Settings
 
 
 class DevelopmentSettings(Settings):

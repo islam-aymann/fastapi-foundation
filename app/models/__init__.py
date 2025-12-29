@@ -6,8 +6,8 @@ from app.models.base import (
 )
 
 __all__ = [
-    "Base",
-    "UUIDModelMixin",
-    "TimeStampedModelMixin",
     "ActiveModelMixin",
+    "Base",
+    "TimeStampedModelMixin",
+    "UUIDModelMixin",
 ]

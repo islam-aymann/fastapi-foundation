@@ -17,9 +17,29 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+postgres-binary = ["psycopg[binary]>=3.0.0"]
+postgres-c = ["psycopg[c]>=3.0.0"]
+
+[dependency-groups]
 dev = [
-    "psycopg[binary]>=3.0.0",
+    "ruff>=0.8.0",
+    "pre-commit>=4.0.0",
 ]
-prod = [
-    "psycopg[c]>=3.0.0",
+
+[tool.ruff]
+target-version = "py313"
+
+[tool.ruff.lint]
+select = [
+    "E",
+    "W",
+    "F",
+    "I",
+    "N",
+    "UP",
+    "B",
+    "C4",
+    "SIM",
+    "RUF",
+    "ASYNC",
 ]
