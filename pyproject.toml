@@ -1,9 +1,25 @@
 [project]
-name = "fastapi-foundation"
+name = "core"
 version = "0.1.0"
-description = "Add your description here"
+description = "Core - A production-ready FastAPI foundation with async PostgreSQL and best practices."
 requires-python = ">=3.13"
 dependencies = [
+    "alembic>=1.13.0",
+    "cryptography>=46.0.3",
     "fastapi>=0.128.0",
+    "pydantic-extra-types>=2.0.0",
+    "pydantic-settings>=2.0.0",
+    "pydantic[email]>=2.0.0",
+    "pyjwt>=2.10.1",
+    "python-dotenv>=1.0.0",
+    "sqlalchemy[asyncio]>=2.0.0",
     "uvicorn>=0.40.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "psycopg[binary]>=3.0.0",
+]
+prod = [
+    "psycopg[c]>=3.0.0",
 ]
