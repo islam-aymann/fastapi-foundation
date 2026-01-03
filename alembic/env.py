@@ -5,7 +5,7 @@ from sqlalchemy.engine import Connection
 
 from alembic import context
 from app.databases.core import database_url
-from app.models import Base
+from app.models import BaseSQLModel
 from app.utils import setup_windows_event_loop
 
 config = context.config
@@ -15,7 +15,7 @@ setup_windows_event_loop()
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
-target_metadata = Base.metadata
+target_metadata = BaseSQLModel.metadata
 
 # other values from the config, defined by the needs of env.py,
 # can be acquired:

@@ -1,28 +1,7 @@
-from enum import Enum
-from pathlib import Path
-
 from pydantic import BaseModel, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-ENV_FILE = Path(__file__).resolve().parent.parent / ".env"
-
-
-class Environment(str, Enum):
-    DEVELOPMENT = "development"
-    PRODUCTION = "production"
-
-    @classmethod
-    def _missing_(cls, value: str) -> "Environment":
-        value = value.lower()
-        if "dev" in value:
-            return cls.DEVELOPMENT
-        elif "pro" in value or "main" in value:
-            return cls.PRODUCTION
-        return cls.DEVELOPMENT
-
-    @property
-    def is_development(self) -> bool:
-        return self == self.DEVELOPMENT
+from config.utils import Environment, RegionCode
 
 
 class DBSettings(BaseModel):
@@ -39,13 +18,38 @@ class DBSettings(BaseModel):
     pool_pre_ping: bool = True
 
 
+class JWTSettings(BaseModel):
+    algorithm: str = "HS256"
+    access_token_expire_minutes: int = 30
+    refresh_token_expire_days: int = 7
+
+
+class CookieSettings(BaseModel):
+    secure: bool = True
+    samesite: str = "lax"
+    domain: str | None = None
+    access_token_name: str = "access_token"
+    refresh_token_name: str = "refresh_token"
+
+
+class CORSSettings(BaseModel):
+    allow_origins: list[str] = ["*"]
+    allow_credentials: bool = True
+    allow_methods: list[str] = ["*"]
+    allow_headers: list[str] = ["*"]
+
+
 class Settings(BaseSettings):
     app_name: str = "Core"
     version: str = "0.1.0"
     environment: Environment = Environment.PRODUCTION
     secret_key: SecretStr
+    default_region: RegionCode | None = None
 
     db: DBSettings
+    jwt: JWTSettings
+    cookie: CookieSettings
+    cors: CORSSettings
 
     model_config = SettingsConfigDict(
         env_nested_delimiter="__",

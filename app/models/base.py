@@ -3,14 +3,14 @@ from datetime import datetime
 from uuid import UUID
 
 from pydantic.alias_generators import to_snake
-from sqlalchemy import MetaData, func, text, true
+from sqlalchemy import DateTime, MetaData, func, text, true
 from sqlalchemy.ext.asyncio import AsyncAttrs
 from sqlalchemy.orm import DeclarativeBase, Mapped, declared_attr, mapped_column
 
 from app.utils import now
 
 
-class Base(DeclarativeBase, AsyncAttrs):
+class BaseSQLModel(DeclarativeBase, AsyncAttrs):
     metadata = MetaData(
         naming_convention={
             "ix": "ix_%(table_name)s__%(column_0_N_name)s",
@@ -44,17 +44,25 @@ class UUIDModelMixin:
     )
 
 
-class TimeStampedModelMixin:
-    created: Mapped[datetime] = mapped_column(
+class CreatedAtModelMixin:
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
         default=now,
         server_default=func.now(),
     )
 
-    updated: Mapped[datetime] = mapped_column(
+
+class UpdatedAtModelMixin:
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
         default=now,
         server_default=func.now(),
         onupdate=now,
     )
+
+
+class TimeStampedModelMixin(CreatedAtModelMixin, UpdatedAtModelMixin):
+    pass
 
 
 class ActiveModelMixin:

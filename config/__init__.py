@@ -10,15 +10,12 @@ from config.development import DevelopmentSettings
 from config.production import ProductionSettings
 from config.utils import LOGGING
 
-# Path constants
 BASE_DIR = Path(__file__).resolve().parent.parent
 APP_DIR = BASE_DIR / "app"
 ENV_FILE = BASE_DIR / ".env"
 
-# Configure logging
 logging_config.dictConfig(LOGGING)
 
-# Create logger instance
 log = logging.getLogger("fastapi")
 
 

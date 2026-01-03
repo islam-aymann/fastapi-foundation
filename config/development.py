@@ -1,12 +1,6 @@
-from pydantic_settings import SettingsConfigDict
-
-from config.base import ENV_FILE, Environment, Settings
+from config.base import Settings
+from config.utils import Environment
 
 
 class DevelopmentSettings(Settings):
     environment: Environment = Environment.DEVELOPMENT
-
-    model_config = SettingsConfigDict(
-        env_file=ENV_FILE,
-        env_nested_delimiter="__",
-    )
