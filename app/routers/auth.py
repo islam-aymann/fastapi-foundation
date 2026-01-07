@@ -24,6 +24,7 @@ router = APIRouter(prefix="/auth", tags=["Auth"])
     path="/register",
     response_model=AuthRead,
     status_code=status.HTTP_201_CREATED,
+    name="auth:register",
 )
 async def register(
     data: UserRegister,
@@ -43,7 +44,11 @@ async def register(
     return result
 
 
-@router.post(path="/login", response_model=AuthRead)
+@router.post(
+    path="/login",
+    response_model=AuthRead,
+    name="auth:login",
+)
 async def login(
     form_data: Annotated[OAuth2PasswordRequestFormStrict, Depends()],
     response: Response,
@@ -62,7 +67,11 @@ async def login(
     return result
 
 
-@router.post(path="/refresh", response_model=AuthRead)
+@router.post(
+    path="/refresh",
+    response_model=AuthRead,
+    name="auth:refresh",
+)
 async def refresh(
     response: Response,
     background_tasks: BackgroundTasks,
@@ -91,6 +100,7 @@ async def refresh(
 @router.post(
     path="/logout",
     status_code=status.HTTP_204_NO_CONTENT,
+    name="auth:logout",
 )
 async def logout(
     response: Response,
@@ -109,6 +119,7 @@ async def logout(
 @router.post(
     path="/logout-all",
     status_code=status.HTTP_204_NO_CONTENT,
+    name="auth:logout-all",
 )
 async def logout_all(
     response: Response,

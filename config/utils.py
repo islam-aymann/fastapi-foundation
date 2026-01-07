@@ -8,6 +8,7 @@ from pydantic import AfterValidator
 class Environment(str, Enum):
     DEVELOPMENT = "development"
     PRODUCTION = "production"
+    TEST = "test"
 
     @classmethod
     def _missing_(cls, value: str) -> "Environment":
@@ -16,11 +17,21 @@ class Environment(str, Enum):
             return cls.DEVELOPMENT
         elif "pro" in value or "main" in value:
             return cls.PRODUCTION
+        elif "test" in value:
+            return cls.TEST
         return cls.DEVELOPMENT
 
     @property
     def is_development(self) -> bool:
         return self == self.DEVELOPMENT
+
+    @property
+    def is_production(self) -> bool:
+        return self == self.PRODUCTION
+
+    @property
+    def is_test(self) -> bool:
+        return self == self.TEST
 
 
 def validate_region_code(v: str | None) -> str | None:

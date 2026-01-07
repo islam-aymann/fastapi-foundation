@@ -8,6 +8,7 @@ from dotenv import load_dotenv
 from config.base import Environment
 from config.development import DevelopmentSettings
 from config.production import ProductionSettings
+from config.test import TestSettings
 from config.utils import LOGGING
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -19,7 +20,7 @@ logging_config.dictConfig(LOGGING)
 log = logging.getLogger("fastapi")
 
 
-def get_settings() -> ProductionSettings | DevelopmentSettings:
+def get_settings() -> ProductionSettings | DevelopmentSettings | TestSettings:
     if ENV_FILE.exists() and os.getenv("LOAD_ENV_FILE", "1") == "1":
         load_dotenv(ENV_FILE)
 
@@ -27,6 +28,9 @@ def get_settings() -> ProductionSettings | DevelopmentSettings:
 
     if environment.is_development:
         return DevelopmentSettings()
+
+    if environment.is_test:
+        return TestSettings()
 
     return ProductionSettings()
 
@@ -40,6 +44,7 @@ __all__ = [
     "DevelopmentSettings",
     "Environment",
     "ProductionSettings",
+    "TestSettings",
     "log",
     "settings",
 ]

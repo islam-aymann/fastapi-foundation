@@ -1,4 +1,4 @@
-.PHONY: help install install-prod up down destroy shell init migrate upgrade dev lint format check qa
+.PHONY: help install install-prod up down destroy shell init migrate upgrade dev lint format check qa test cov
 
 help:
 	@echo "Available commands:"
@@ -16,6 +16,8 @@ help:
 	@echo "  make format    - Format code"
 	@echo "  make check     - Check code without fixing"
 	@echo "  make qa        - Run all QA checks (lint + format + pre-commit)"
+	@echo "  make test      - Run all tests"
+	@echo "  make cov       - Run tests with coverage report"
 
 install:
 	uv sync --extra postgres-binary
@@ -59,3 +61,11 @@ check:
 
 qa:
 	uv run pre-commit run --all-files
+
+test:
+	uv run pytest
+
+cov:
+	uv run coverage run --concurrency=thread,greenlet --source=app -m pytest tests -o addopts=
+	uv run coverage report --show-missing
+	uv run coverage html

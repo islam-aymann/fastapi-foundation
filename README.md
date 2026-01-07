@@ -93,6 +93,8 @@ make shell       # Access PostgreSQL shell
 make migrate     # Create new migration: make migrate m="message"
 make upgrade     # Apply migrations
 make dev         # Run development server with auto-reload
+make test        # Run all tests
+make cov         # Run tests with coverage report
 make lint        # Run linter with auto-fix
 make format      # Format code
 make check       # Check code without fixing (for CI/CD)
@@ -123,6 +125,46 @@ uv run alembic upgrade head
 # Rollback migration
 uv run alembic downgrade -1
 ```
+
+## Testing
+
+This project uses pytest with comprehensive async support and fixtures.
+
+### Running Tests
+
+```bash
+make test          # Run all tests
+make cov           # Run with coverage report
+uv run pytest -v   # Run with verbose output
+```
+
+**Note on Coverage**: The project uses a specialized coverage configuration (`--concurrency=thread,greenlet`) that properly tracks async SQLAlchemy operations. This fixes a common issue where coverage.py loses tracking after async database calls.
+
+### Test Features
+
+- **Automatic database setup/teardown** - Test database created/destroyed per session
+- **Transaction rollback** - Fast test isolation (default, no disk I/O)
+- **Persist mode** - Optional `@pytest.mark.persist` for debugging (commits to DB)
+- **Realistic test data** - Polyfactory with Faker for data generation
+- **HTTP client fixtures** - Pre-configured authenticated clients
+
+### Available Fixtures
+
+- `db` - Database session (auto rollback or persist mode)
+- `client` - Authenticated HTTP client (default for protected endpoints)
+- `anonymous_client` - Unauthenticated HTTP client (for public endpoints)
+- `test_user` / `inactive_user` - Pre-created test users
+- `auth_headers` - Authentication headers for manual use
+
+### Test Markers
+
+The project uses a single functional marker:
+
+```python
+@pytest.mark.persist      # Persist data to DB for debugging (uses TRUNCATE cleanup)
+```
+
+**Note**: Test organization is handled by file structure (`tests/app/routers/` for E2E tests, `tests/app/services/` for unit tests, etc.) rather than decorative markers.
 
 ## Code Quality
 
@@ -169,10 +211,16 @@ core/
 │   ├── databases/           # Database connection and session
 │   ├── integrations/        # External service integrations
 │   └── utils/               # Shared utility functions
+├── tests/
+│   ├── conftest.py         # Test fixtures and configuration
+│   ├── utils.py            # Test utilities
+│   ├── factories/          # Test data factories
+│   └── app/                # Test files (mirrors app structure)
 ├── config/                  # Application configuration
 │   ├── base.py             # Base settings
 │   ├── development.py      # Development settings
-│   └── production.py       # Production settings
+│   ├── production.py       # Production settings
+│   └── test.py             # Test settings
 ├── alembic/                # Database migrations
 ├── compose.yml             # Docker Compose configuration
 ├── Makefile               # Common development commands

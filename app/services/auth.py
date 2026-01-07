@@ -32,7 +32,7 @@ class AuthService:
 
     async def register(
         self,
-        email: EmailStr,
+        email: EmailStr | str,
         password: str,
         phone_number: str | None = None,
         first_name: str | None = None,
