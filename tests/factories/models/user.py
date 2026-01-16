@@ -1,27 +1,27 @@
-from polyfactory.factories.sqlalchemy_factory import SQLAlchemyFactory
-from polyfactory.fields import Use
-
-from app.models import User
-from app.utils import hash_password
+from app.auth.models import User
+from app.common.utils import hash_password
+from tests.factories.models.base import BaseSQLAlchemyFactory
 
 
-def _generate_phone_number() -> str | None:
-    if SQLAlchemyFactory.__random__.choice([True, False]):
-        mobile_number = SQLAlchemyFactory.__faker__.numerify("########")
-        return f"+2010{mobile_number}"
-    return None
-
-
-class UserFactory(SQLAlchemyFactory[User]):
+class UserFactory(BaseSQLAlchemyFactory[User]):
     __model__ = User
-    __async_session__ = None
-    __set_relationships__ = False
     __set_foreign_keys__ = True
 
-    email = Use(SQLAlchemyFactory.__faker__.unique.email)
-    phone_number = Use(_generate_phone_number)
-    first_name = Use(SQLAlchemyFactory.__faker__.first_name)
-    last_name = Use(SQLAlchemyFactory.__faker__.last_name)
+    @classmethod
+    def email(cls) -> str:
+        return cls.__faker__.unique.email()
+
+    @classmethod
+    def phone_number(cls) -> str | None:
+        return cls.__faker__.optional_egyptian_mobile()
+
+    @classmethod
+    def first_name(cls) -> str:
+        return cls.__faker__.first_name()
+
+    @classmethod
+    def last_name(cls) -> str:
+        return cls.__faker__.last_name()
 
     @classmethod
     def hashed_password(cls) -> str:

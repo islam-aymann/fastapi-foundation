@@ -1,12 +1,15 @@
+# ruff: noqa: F401
 import asyncio
 from logging.config import fileConfig
 
+from alembic import context
 from sqlalchemy.engine import Connection
 
-from alembic import context
-from app.databases.core import database_url
-from app.models import BaseSQLModel
-from app.utils import setup_windows_event_loop
+import app.auth.models
+import app.categories.models
+import app.products.models
+from app.common.database import BaseSQLModel, database_url
+from app.common.utils import setup_windows_event_loop
 
 config = context.config
 
@@ -58,7 +61,7 @@ async def run_async_migrations() -> None:
     and associate a connection with the context.
 
     """
-    from app.databases.core import engine as connectable
+    from app.common.database import engine as connectable
 
     async with connectable.connect() as connection:
         await connection.run_sync(do_run_migrations)

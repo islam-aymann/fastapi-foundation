@@ -1,9 +1,10 @@
 import asyncio
-from collections.abc import AsyncGenerator
+from collections.abc import AsyncGenerator, Generator
 
 import httpx
 import pytest
 from asgi_lifespan import LifespanManager
+from faker import Faker
 from fastapi import FastAPI
 from httpx import AsyncClient
 from sqlalchemy import text
@@ -15,19 +16,23 @@ from sqlalchemy.ext.asyncio import (
 )
 from sqlalchemy.pool import NullPool
 
-from app.databases import database_url
-from app.dependencies import get_db
+from app.auth.models import User
+from app.common.database import BaseSQLModel, database_url, get_db
+from app.common.utils import create_access_token
 from app.main import create_api
-from app.models import BaseSQLModel, User
-from app.utils import create_access_token
-from tests.factories.models import UserFactory
+from tests.factories import UserFactory, faker
 from tests.utils import create_test_database, drop_test_database
 
 test_database_url = database_url.set(database=f"{database_url.database}_test")
 
 
+@pytest.fixture(scope="session")
+def fake() -> Faker:
+    return faker
+
+
 @pytest.fixture(scope="session", autouse=True)
-def setup_test_database():
+def setup_test_database() -> Generator[None]:
     asyncio.run(create_test_database())
     yield
     asyncio.run(drop_test_database())
@@ -110,7 +115,7 @@ async def anonymous_client(
 ) -> AsyncGenerator[AsyncClient]:
     persist = request.node.get_closest_marker("persist")
 
-    async def get_db_override():
+    async def get_db_override() -> AsyncGenerator[AsyncSession]:
         yield db
         if persist:
             await db.commit()

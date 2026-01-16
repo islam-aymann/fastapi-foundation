@@ -1,3 +1,5 @@
+from typing import ClassVar
+
 from pydantic import BaseModel, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -39,6 +41,15 @@ class CORSSettings(BaseModel):
     allow_headers: list[str] = ["*"]
 
 
+class S3Settings(BaseModel):
+    endpoint_url: str | None = None
+    access_key: str
+    secret_key: SecretStr
+    bucket_name: str
+    region: str
+    public_url: str | None = None
+
+
 class Settings(BaseSettings):
     app_name: str = "Core"
     version: str = "0.1.0"
@@ -50,7 +61,8 @@ class Settings(BaseSettings):
     jwt: JWTSettings
     cookie: CookieSettings
     cors: CORSSettings
+    s3: S3Settings
 
-    model_config = SettingsConfigDict(
+    model_config: ClassVar[SettingsConfigDict] = SettingsConfigDict(
         env_nested_delimiter="__",
     )

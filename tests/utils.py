@@ -1,10 +1,10 @@
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import create_async_engine
 
-from app.databases import database_url
+from app.common.database import database_url
 
 
-async def create_test_database():
+async def create_test_database() -> None:
     test_database_url = database_url.set(database=f"{database_url.database}_test")
     postgres_url = database_url.set(database="postgres")
     engine = create_async_engine(postgres_url, isolation_level="AUTOCOMMIT")
@@ -28,7 +28,7 @@ async def create_test_database():
     await engine.dispose()
 
 
-async def drop_test_database():
+async def drop_test_database() -> None:
     test_database_url = database_url.set(database=f"{database_url.database}_test")
     postgres_url = database_url.set(database="postgres")
     engine = create_async_engine(postgres_url, isolation_level="AUTOCOMMIT")
